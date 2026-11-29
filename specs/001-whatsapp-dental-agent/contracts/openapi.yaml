@@ -1,0 +1,302 @@
+openapi: 3.1.0
+info:
+  title: Srishti Dental WhatsApp Agent API
+  version: 1.0.0
+  description: >
+    Backend for the simulated WhatsApp Business experience of Srishti Dental Clinic.
+    Campaign data is simulated demo data (DEMO_ONLY_NOT_VERIFIED). Root-level aliases
+    (/health, /chat, /campaigns, /campaigns/{campaign_id}/send) mirror the /api/v1 routes.
+servers:
+  - url: http://localhost:8000
+    description: Local development
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Service health (no LLM call)
+      responses:
+        "200":
+          description: Health status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+  /api/v1/clinic:
+    get:
+      operationId: getClinicProfile
+      summary: Landing-page clinic profile parsed from clinic_knowledge.md
+      responses:
+        "200":
+          description: Clinic profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClinicProfile" }
+  /api/v1/campaigns:
+    get:
+      operationId: listCampaigns
+      summary: Campaigns available to the simulation panel
+      responses:
+        "200":
+          description: Campaign list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CampaignListResponse" }
+  /api/v1/campaigns/{campaign_id}/send:
+    post:
+      operationId: sendCampaign
+      summary: Deliver a campaign message into a session's chat
+      parameters:
+        - name: campaign_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SendCampaignRequest" }
+      responses:
+        "200":
+          description: Campaign delivered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SendCampaignResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/chat:
+    post:
+      operationId: chat
+      summary: Send a patient message or reply-button action and get the clinic reply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatRequest" }
+      responses:
+        "200":
+          description: Clinic reply (LLM failures return 200 with source=fallback)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/sessions/{session_id}:
+    delete:
+      operationId: deleteSession
+      summary: Clear a session (New chat)
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Session cleared (idempotent) }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  responses:
+    Error:
+      description: Error envelope
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+              enum: [INVALID_REQUEST, VALIDATION_ERROR, NOT_FOUND, CAMPAIGN_NOT_FOUND, METHOD_NOT_ALLOWED,
+                     SESSION_EXPIRED, CAMPAIGN_NOT_SENT, ALREADY_RESPONDED, CAMPAIGN_MISMATCH, PAYLOAD_TOO_LARGE,
+                     RATE_LIMITED, INTERNAL_ERROR, SERVICE_UNAVAILABLE]
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  issue: { type: string }
+            request_id: { type: string }
+    HealthResponse:
+      type: object
+      required: [status, version, knowledge, llm, session_store, time]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        version: { type: string }
+        environment: { type: string }
+        knowledge:
+          type: object
+          properties:
+            clinic_loaded: { type: boolean }
+            campaign_count: { type: integer }
+            data_status: { type: string }
+        llm:
+          type: object
+          properties:
+            provider: { type: string, enum: [anthropic, fake] }
+            model: { type: string }
+            configured: { type: boolean }
+        session_store:
+          type: object
+          properties:
+            type: { type: string, enum: [in_memory] }
+            active_sessions: { type: integer }
+            ttl_minutes: { type: integer }
+        time: { type: string, format: date-time }
+    OpeningHours:
+      type: object
+      required: [day, closed]
+      properties:
+        day: { type: string, enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
+        closed: { type: boolean }
+        open: { type: [string, "null"], pattern: "^\\d{2}:\\d{2}$" }
+        close: { type: [string, "null"], pattern: "^\\d{2}:\\d{2}$" }
+    ClinicProfile:
+      type: object
+      required: [name, address, whatsapp, hours]
+      properties:
+        name: { type: string }
+        taglines: { type: array, items: { type: string } }
+        founded: { type: [integer, "null"] }
+        doctor:
+          type: object
+          properties:
+            name: { type: string }
+            role: { type: string }
+        address: { type: string }
+        phones: { type: array, items: { type: string } }
+        whatsapp: { type: string }
+        timezone: { type: string }
+        hours: { type: array, items: { $ref: "#/components/schemas/OpeningHours" } }
+        service_categories:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              treatments: { type: array, items: { type: string } }
+        booking_methods: { type: array, items: { type: string } }
+    ReplyButton:
+      type: object
+      required: [id, label, action]
+      properties:
+        id: { type: string, enum: [interested, not_interested] }
+        label: { type: string }
+        action: { type: string, enum: [campaign_interested, campaign_not_interested] }
+    CampaignSummary:
+      type: object
+      required: [id, title, type, status, message_text, buttons, is_demo]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        type: { type: string }
+        status: { type: string }
+        message_text: { type: string }
+        validity:
+          type: object
+          properties:
+            start: { type: [string, "null"], format: date }
+            end: { type: [string, "null"], format: date }
+            display: { type: [string, "null"] }
+        buttons: { type: array, minItems: 2, maxItems: 2, items: { $ref: "#/components/schemas/ReplyButton" } }
+        is_demo: { type: boolean, const: true }
+    CampaignListResponse:
+      type: object
+      required: [data_status, disclaimer, campaigns]
+      properties:
+        data_status: { type: string }
+        disclaimer: { type: string }
+        campaigns: { type: array, items: { $ref: "#/components/schemas/CampaignSummary" } }
+    SendCampaignRequest:
+      type: object
+      required: [session_id]
+      additionalProperties: false
+      properties:
+        session_id: { type: string, format: uuid }
+    MessageCampaign:
+      type: object
+      required: [id, title, is_demo, buttons]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        is_demo: { type: boolean, const: true }
+        buttons: { type: array, items: { $ref: "#/components/schemas/ReplyButton" } }
+    Message:
+      type: object
+      required: [id, role, kind, text, created_at]
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [patient, clinic] }
+        kind: { type: string, enum: [text, campaign, campaign_reply] }
+        text: { type: string }
+        created_at: { type: string, format: date-time }
+        client_message_id: { type: [string, "null"] }
+        campaign: { $ref: "#/components/schemas/MessageCampaign" }
+    SendCampaignResponse:
+      type: object
+      required: [session_id, message, active_campaign_id, session_created]
+      properties:
+        session_id: { type: string, format: uuid }
+        message: { $ref: "#/components/schemas/Message" }
+        active_campaign_id: { type: string }
+        session_created:
+          type: boolean
+          description: True when the server had no record of this session before the request (FR-047).
+    CampaignAction:
+      type: object
+      required: [type, campaign_id, message_id]
+      additionalProperties: false
+      properties:
+        type: { type: string, enum: [campaign_interested, campaign_not_interested] }
+        campaign_id: { type: string, maxLength: 64 }
+        message_id: { type: string, maxLength: 64 }
+    ChatRequest:
+      type: object
+      required: [session_id]
+      additionalProperties: false
+      description: Exactly one of `message` or `action` must be provided.
+      properties:
+        session_id: { type: string, format: uuid }
+        message: { type: string, minLength: 1, maxLength: 2000 }
+        action: { $ref: "#/components/schemas/CampaignAction" }
+        client_message_id: { type: string, maxLength: 64 }
+      oneOf:
+        - required: [message]
+        - required: [action]
+    Reply:
+      type: object
+      required: [id, role, kind, text, created_at, source]
+      properties:
+        id: { type: string }
+        role: { type: string, const: clinic }
+        kind: { type: string, const: text }
+        text: { type: string }
+        created_at: { type: string, format: date-time }
+        source: { type: string, enum: [llm, template, fallback] }
+        campaign_id: { type: [string, "null"] }
+    ChatResponse:
+      type: object
+      required: [session_id, user_message, reply, route, active_campaign_id, campaign_states, session_created]
+      properties:
+        session_id: { type: string, format: uuid }
+        user_message: { $ref: "#/components/schemas/Message" }
+        reply: { $ref: "#/components/schemas/Reply" }
+        route:
+          type: string
+          enum: [campaign_interested, campaign_not_interested, campaign_followup, campaign_comparison,
+                 clinic_question, medical_advice, emergency, booking_request, greeting, out_of_scope]
+        active_campaign_id: { type: [string, "null"] }
+        campaign_states:
+          type: object
+          additionalProperties: { type: string, enum: [sent, interested, declined] }
+        session_created:
+          type: boolean
+          description: True when the server had no record of this session before the request (FR-047).
