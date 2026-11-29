@@ -128,6 +128,14 @@ def asks_experience(text: str) -> bool:
     return bool(_EXPERIENCE_RE.search(text)) and not re.search(r"\b(patient|my)\b", text, _I)
 
 
+_UNPUBLISHED_RE = re.compile(r"\b(park|parking|e-?mail|insurance|insurer|mediclaim)\b", _I)
+
+
+def asks_unpublished(text: str) -> bool:
+    """Topics the knowledge base marks as unpublished (§9: parking, email, insurance)."""
+    return bool(_UNPUBLISHED_RE.search(text))
+
+
 def asks_identity(text: str) -> bool:
     return bool(_IDENTITY_RE.search(text))
 
@@ -139,6 +147,11 @@ def is_mainly_non_english(text: str) -> bool:
         return False
     non_latin = sum(1 for ch in letters if ord(ch) > 0x024F)
     return non_latin / len(letters) > 0.5
+
+
+def asks_to_book(text: str) -> bool:
+    """Explicit booking/reservation wording. "Can I come on Monday?" is an hours question."""
+    return bool(_BOOKING_RE.search(text))
 
 
 def heuristic_intent(text: str, has_active_campaign: bool) -> str:

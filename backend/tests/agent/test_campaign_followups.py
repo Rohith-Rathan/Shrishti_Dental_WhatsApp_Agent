@@ -131,3 +131,12 @@ async def test_validity_timing(
     result = await service.handle_turn(session_id="s1", message="Is this offer available now?")
     assert result.route == "campaign_followup"
     assert expected in llm.last_system_text
+
+
+def test_followup_date_questions_refer_to_campaign_dates(make_client: Make, sid: str) -> None:
+    """Live-eval regression (camp-switch): 'What's the date?' means the campaign date."""
+    llm = FakeLLM(intent="campaign_followup", reply="The sample camp is on 12 December 2026.")
+    client = make_client(llm)
+    send(client, sid, CAMP)
+    say(client, sid, "What's the date?")
+    assert "refer to the campaign's own dates and times, not today's date" in llm.last_system_text

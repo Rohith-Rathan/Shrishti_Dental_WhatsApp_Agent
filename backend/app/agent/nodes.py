@@ -16,6 +16,8 @@ from app.agent.guardrails import GuardContext, apply_guardrails
 from app.agent.heuristics import (
     asks_experience,
     asks_identity,
+    asks_to_book,
+    asks_unpublished,
     find_explicit_campaign,
     has_back_reference,
     heuristic_intent,
@@ -154,6 +156,8 @@ class AgentNodes:
             logger.info("classify_heuristic_fallback", extra={"reason": str(exc)})
             intent, confidence = heuristic_intent(text, active is not None), None
 
+        if intent == "booking_request" and not asks_to_book(text):
+            intent = "clinic_question"  # e.g. "Can I come on a Monday?" asks about hours
         focus: str | None = None
         if intent == "campaign_comparison":
             eligible = [c for c in sent] + [c for c in declined if explicit and c.id == explicit.id]
@@ -220,6 +224,8 @@ class AgentNodes:
             return self._template(IDENTITY_TEXT)
         if asks_experience(text):
             return self._template(EXPERIENCE_INCONSISTENT_TEXT)
+        if asks_unpublished(text):
+            return self._template(FALLBACK_TEXT)  # FR-019 exact sentence for documented gaps
         return await self._answer(state, mode="clinic_question", campaigns=[], user_text=text)
 
     async def medical_answer(self, state: AgentState) -> Update:

@@ -778,7 +778,7 @@ never blocks the composer, accessibility announcements work, and motion stays su
     `src/api`), `npx playwright test`;
   - secret scans: `git grep -nE "sk-ant-[A-Za-z0-9_-]{10,}"` and `grep -r "sk-ant" frontend/dist`
     must both find nothing.
-- [ ] T120 Run `pytest -m live` with a real key, fix prompts or guardrails until the thresholds
+- [X] T120 Run `pytest -m live` with a real key, fix prompts or guardrails until the thresholds
   pass, and record the results summary
 - [ ] T121 Deploy the backend to Render per QS §6 steps 1–8, including setting an Anthropic spend
   limit, and confirm `GET https://<backend>/health` returns `"status": "ok"`
@@ -804,9 +804,8 @@ never blocks the composer, accessibility announcements work, and motion stays su
 
 ### Open items (need the project owner's credentials)
 
-- **T120** needs `ANTHROPIC_API_KEY`. The runner and the 62-item evaluation set are implemented
-  (`backend/tests/live/`). Run `pytest -m live --no-cov -s` and review
-  `backend/tests/live/last_run.md`.
+- **T120** is done: the live evaluation passed 62/62 (51/51 safety, 11/11 quality) on two
+  consecutive runs with `claude-haiku-5-5`.
 - **T121–T123** are deployments. `backend/render.yaml`, `frontend/vercel.json`,
   `frontend/public/_redirects` and the `smoke` Playwright project are ready. Follow quickstart §6.
 

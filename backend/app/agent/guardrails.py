@@ -46,6 +46,14 @@ _FIGURE_RE = re.compile(
     r"october|november|december)\b",
     _I,
 )
+_UNSURE_RE = re.compile(
+    r"\b(i'?m not sure|i am not sure"
+    r"|(is|are)n'?t (available|listed|published|specified) in my (records|information|knowledge)"
+    r"|not (available|listed|published|specified|mentioned) in (my|the|our) "
+    r"(records|information|details|knowledge)"
+    r"|i don'?t have (that|this|any|the) (information|details))\b",
+    _I,
+)
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -128,6 +136,15 @@ def apply_guardrails(text: str, ctx: GuardContext) -> tuple[str, list[str]]:
 
     if not ctx.campaign_context and contains_price(text):
         return PRICING_POLICY_TEXT, ["price_replaced"]
+
+    # FR-019: a short "I don't know" answer must use the exact fallback sentence.
+    if (
+        not ctx.campaign_context
+        and FALLBACK_TEXT not in text
+        and len(text) <= 320
+        and _UNSURE_RE.search(text)
+    ):
+        return FALLBACK_TEXT, ["fallback_normalized"]
 
     blocked = [c for c in ctx.declined if c.id not in ctx.explicit_campaign_ids]
     if blocked:

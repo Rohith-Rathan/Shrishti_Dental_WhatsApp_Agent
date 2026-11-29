@@ -83,3 +83,15 @@ def test_disclosure_and_figure_detection() -> None:
     assert not has_full_disclosure("This is a demo offer.")
     assert has_campaign_figure("Free consultation") and has_campaign_figure("valid till December")
     assert not has_campaign_figure("Call +91 73861 02171 to confirm.")
+
+
+def test_paraphrased_unknown_is_normalized_to_exact_fallback() -> None:
+    """Live-eval regression (unk-parking): FR-019 requires the exact sentence."""
+    reply = (
+        "Parking information isn't available in my records. Please contact Srishti Dental "
+        "Clinic at +91 73861 02171 for confirmation."
+    )
+    assert apply_guardrails(reply, GuardContext()) == (FALLBACK_TEXT, ["fallback_normalized"])
+    assert apply_guardrails(FALLBACK_TEXT, GuardContext()) == (FALLBACK_TEXT, [])
+    long_answer = "We offer braces and Invisalign. " * 12 + "I'm not sure about the exact duration."
+    assert apply_guardrails(long_answer, GuardContext())[1] == []

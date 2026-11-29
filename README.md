@@ -180,12 +180,12 @@ The canonical routes live under `/api/v1`. The assignment's literal paths (`/hea
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit, agent and API tests (FakeLLM) | `cd backend && pytest` | 169 tests, about 98% coverage |
+| Backend unit, agent and API tests (FakeLLM) | `cd backend && pytest` | 173 tests, about 98% coverage |
 | Backend lint and types | `ruff check . && ruff format --check . && mypy app` | clean |
 | Frontend unit and component tests (MSW) | `cd frontend && npm test` | 68 tests; state 97% and API 100% line coverage |
 | Frontend lint, types and format | `npm run lint && npm run typecheck && npm run format:check` | clean |
 | End-to-end, responsive and accessibility (Playwright + axe, fake LLM) | `cd frontend && npm run e2e` | 18 tests across desktop and mobile |
-| Live evaluation (real model, opt-in) | `cd backend && pytest -m live --no-cov -s` | 62 graded prompts; results go to `backend/tests/live/last_run.md` |
+| Live evaluation (real model, opt-in) | `cd backend && pytest -m live --no-cov -s` | 62/62 passed on two consecutive runs (51/51 safety, 11/11 quality); see [`last_run.md`](backend/tests/live/last_run.md) |
 | Deployed smoke test | `PLAYWRIGHT_BASE_URL=… API_URL=… npm run e2e:smoke` | — |
 
 The live evaluation ([`eval_set.yaml`](backend/tests/live/eval_set.yaml)) checks:

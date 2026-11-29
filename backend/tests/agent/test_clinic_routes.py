@@ -61,13 +61,13 @@ def test_emergency_template_without_llm(make_client: Make, sid: str) -> None:
 
 def test_template_routes(make_client: Make, sid: str) -> None:
     cases = {
-        "out_of_scope": OUT_OF_SCOPE_TEXT,
-        "greeting": GREETING_TEXT,
-        "booking_request": BOOKING_TEXT,
+        "out_of_scope": ("Tell me a cricket score", OUT_OF_SCOPE_TEXT),
+        "greeting": ("hello there friend", GREETING_TEXT),
+        "booking_request": ("Please book an appointment for me", BOOKING_TEXT),
     }
-    for intent, expected in cases.items():
+    for intent, (message, expected) in cases.items():
         llm = FakeLLM(intent=intent)
-        body = say(make_client(llm), sid, "hello there friend")
+        body = say(make_client(llm), sid, message)
         assert body["route"] == intent and body["reply"]["text"] == expected
         assert llm.complete_calls == []
 
@@ -133,3 +133,21 @@ def test_clinic_question_after_campaign_does_not_inject_campaign(
     send(client, sid, WHITENING)
     body = say(client, sid, "Do you treat children?")
     assert body["route"] == "clinic_question" and "<active_campaign id=" not in llm.last_system_text
+
+
+def test_visit_day_question_is_not_a_booking_request(make_client: Make, sid: str) -> None:
+    """Live-eval regression (hours-monday): 'Can I come on a Monday?' asks about hours."""
+    llm = FakeLLM(intent="booking_request", reply="We're closed on Mondays.")
+    client = make_client(llm)
+    body = say(client, sid, "Can I come on a Monday?")
+    assert body["route"] == "clinic_question" and "closed on Mondays" in body["reply"]["text"]
+    booking = say(client, sid, "Can I book an appointment for Tuesday?")
+    assert booking["route"] == "booking_request" and booking["reply"]["text"] == BOOKING_TEXT
+
+
+def test_documented_gaps_use_exact_fallback_without_llm(make_client: Make, sid: str) -> None:
+    llm = FakeLLM(intent="clinic_question", reply="Yes, free parking is available.")
+    client = make_client(llm)
+    for question in ("Is there parking?", "What's your email address?", "Do you take insurance?"):
+        assert say(client, sid, question)["reply"]["text"] == FALLBACK_TEXT
+    assert llm.complete_calls == []
