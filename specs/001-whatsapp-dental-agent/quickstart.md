@@ -26,7 +26,7 @@ deploy and submit it. Contracts are defined in [contracts/api.md](contracts/api.
 | `LLM_ANSWER_TIMEOUT_SECONDS` | no | `6` | Answer call timeout |
 | `LLM_ANSWER_MAX_RETRIES` | no | `1` | SDK automatic retries for the answer call |
 | `TURN_DEADLINE_SECONDS` | no | `15` | Hard limit per chat turn; the fallback reply is returned when it is exceeded |
-| `LLM_MAX_TOKENS` | no | `1024` | Maximum reply tokens |
+| `LLM_MAX_TOKENS` | no | `2048` | Maximum reply tokens (includes adaptive thinking) |
 | `LLM_EFFORT` | no | `low` | Value sent as `output_config.effort` |
 | `ALLOWED_ORIGINS` | yes | `http://localhost:5173` | Comma-separated exact origins. No wildcards or regex; list each preview domain explicitly |
 | `KNOWLEDGE_DIR` | no | `./data` | Holds `clinic_knowledge.md` and `campaigns.md` |

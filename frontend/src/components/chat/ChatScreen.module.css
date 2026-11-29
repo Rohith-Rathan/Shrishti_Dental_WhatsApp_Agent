@@ -1,0 +1,75 @@
+/* WhatsApp-Web-style frame on desktop; full-screen chat on mobile (UI §3). */
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
+  background: var(--wa-app-bg);
+  overflow: hidden;
+  animation: fade-up var(--dur-slow) var(--ease-out);
+}
+
+.band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 127px;
+  background: var(--wa-band);
+}
+
+.layout {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--space-6);
+  height: 100%;
+  padding: 19px var(--space-6);
+}
+
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 560px;
+  max-width: 860px;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--wa-chat-bg);
+  box-shadow: 0 6px 18px rgba(11, 20, 26, 0.12);
+  border-radius: 4px;
+}
+
+/* Tablet: chat takes remaining width beside a 56px rail (or the pushed-in panel). */
+@media (max-width: 1023.98px) {
+  .layout {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .chat {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* Mobile: full-screen chat; demo controls live in the header's bottom sheet. */
+@media (max-width: 767.98px) {
+  .page {
+    background: var(--wa-chat-bg);
+  }
+
+  .band {
+    display: none;
+  }
+
+  .layout {
+    padding: 0;
+    gap: 0;
+  }
+
+  .chat {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

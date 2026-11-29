@@ -1,0 +1,26 @@
+# Render Blueprint (T118). Values for secrets/origins are set in the Render dashboard.
+services:
+  - type: web
+    name: srishti-dental-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: ANTHROPIC_MODEL
+        value: claude-haiku-5-5
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: ANTHROPIC_API_KEY
+        sync: false # secret: set in the dashboard
+      - key: ALLOWED_ORIGINS
+        sync: false # e.g. https://srishti-dental.vercel.app (exact origins, comma-separated)
+      - key: LOG_LEVEL
+        value: INFO

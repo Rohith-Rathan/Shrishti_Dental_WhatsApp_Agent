@@ -150,7 +150,8 @@ Invariants:
 | `campaign_id` | str | |
 | `state` | `"sent"` \| `"interested"` \| `"declined"` | |
 | `campaign_message_id` | str | ID of the most recent campaign message delivered for this campaign |
-| `responded_message_ids` | set[str] | Campaign message IDs already answered with a button; used to reject duplicate taps |
+| `sent_message_ids` | list[str] | Every campaign message ID delivered for this campaign in this session (used to validate `CampaignAction.message_id` and detect `CAMPAIGN_MISMATCH`) |
+| `responded_message_ids` | dict[str, str] | Campaign message ID → selected button ID; used to reject duplicate taps and to report `selected_button_id` in `ALREADY_RESPONDED` (FR-048) |
 | `updated_at` | datetime (UTC) | |
 
 ### State transitions (per session and campaign)
@@ -241,7 +242,7 @@ The `Route` value is one of:
 | Field | Type | Notes |
 |---|---|---|
 | `id` | str | A server message ID, or `local_<uuid>` for optimistic patient messages |
-| `role` | `"patient"` \| `"clinic"` | |
+| `role` | `"patient"` \| `"clinic"` \| `"system"` | `system` is used only for `system_notice` rows |
 | `kind` | `"text"` \| `"campaign"` \| `"campaign_reply"` \| `"system_notice"` | `system_notice` covers inline error and retry rows and the "Demo simulation" intro chip |
 | `text` | str | |
 | `createdAt` | ISO string | |

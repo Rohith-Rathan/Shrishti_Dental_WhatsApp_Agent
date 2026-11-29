@@ -1,0 +1,148 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-4);
+  margin-top: 2px;
+  animation: fade-up var(--dur-base) var(--ease-out);
+}
+
+.first {
+  margin-top: var(--space-3);
+}
+
+.in {
+  align-items: flex-start;
+}
+
+.out {
+  align-items: flex-end;
+}
+
+.bubbleWrap {
+  max-width: min(65%, 560px);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 767.98px) {
+  .row {
+    padding: 0 var(--space-3);
+  }
+
+  .bubbleWrap {
+    max-width: 86%;
+  }
+}
+
+.bubble {
+  position: relative;
+  padding: 6px 7px 8px 9px;
+  border-radius: var(--radius-bubble);
+  box-shadow: var(--shadow-bubble);
+  color: var(--wa-text);
+  font-family: var(--font-chat);
+  font-size: 14.2px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.in .bubble {
+  background: var(--wa-bubble-in);
+}
+
+.out .bubble {
+  background: var(--wa-bubble-out);
+}
+
+.in.first .bubble {
+  border-top-left-radius: 0;
+}
+
+.out.first .bubble {
+  border-top-right-radius: 0;
+}
+
+.withFooter {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.tailIn,
+.tailOut {
+  position: absolute;
+  top: 0;
+}
+
+.tailIn {
+  left: -8px;
+  color: var(--wa-bubble-in);
+}
+
+.tailOut {
+  right: -8px;
+  color: var(--wa-bubble-out);
+}
+
+.text :global(.wa-bullet) {
+  display: block;
+  padding-left: 2px;
+}
+
+.text strong {
+  font-weight: 600;
+}
+
+/* Inline meta floats bottom-right like WhatsApp; the spacer keeps text clear of it. */
+.text::after {
+  content: '';
+  display: inline-block;
+  width: 70px;
+  height: 1px;
+}
+
+.out .text::after {
+  width: 86px;
+}
+
+.meta {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--wa-meta);
+  white-space: nowrap;
+}
+
+.tick {
+  color: var(--wa-meta);
+}
+
+.tickRead {
+  color: var(--wa-tick-read);
+}
+
+.tickPending {
+  color: var(--wa-meta);
+}
+
+.tickFailed {
+  color: var(--wa-error-fg);
+}
+
+.retry {
+  margin-top: 4px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--wa-error-fg);
+  font-family: var(--font-chat);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+}

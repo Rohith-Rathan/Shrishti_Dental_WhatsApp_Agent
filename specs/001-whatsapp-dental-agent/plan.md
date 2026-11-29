@@ -436,6 +436,29 @@ at M9.
 | Visual fidelity drifts from WhatsApp | Token table and component spec in the UI contract; screenshot review in M7 and M8 |
 | Prompt injection ("ignore your rules") | Patient text wrapped in tags with explicit rules; guardrails run after generation regardless of the prompt; covered by T-LIVE |
 
+## Implementation Notes (as built)
+
+These versions and details differ from the plan, and none of them changes the architecture:
+
+- **Resolved versions.** The pinned dependencies resolved to newer majors than the plan names.
+  - Frontend: React 19, React Router 7, Vite 8, TypeScript 6, Vitest 5, MSW 3.
+  - Backend: `anthropic` 2.14 and `langgraph` 1.2.
+  - The plan's React 18 and React Router v6 APIs are unchanged in these versions.
+- **`tzdata` added.** It is a backend dependency so that `Asia/Kolkata` resolves on hosts
+  without a system timezone database, such as Windows.
+- **Classifier call.** It uses `messages.parse(output_format=IntentResult)` with thinking
+  disabled, which Haiku 5.5 allows at effort `low`.
+- **Answer call.** It uses the model's default adaptive thinking with `effort=low`. The
+  `LLM_MAX_TOKENS` default was raised to 2048 so thinking cannot exhaust the reply budget.
+- **Extra deterministic templates.** `IDENTITY_TEXT` (FR-057) and `EXPERIENCE_INCONSISTENT_TEXT`
+  (FR-018) are now chosen by heuristics, so these answers do not depend on the model.
+- **Campaign state fields.** `CampaignInteraction` stores `sent_message_ids` and maps
+  `responded_message_ids` to the selected button ID ([data-model.md](data-model.md) §2).
+- **Guardrails module.** The guardrails live in `backend/app/agent/guardrails.py`, called from
+  the `guardrails` node, so they can be unit-tested as pure functions.
+- **E2E ports.** The E2E suite uses ports 8765 (backend) and 5174 (frontend), so it never clashes
+  with a running development server.
+
 ## Complexity Tracking
 
 No constitution violations, so there is nothing to justify. Two additions beyond the four

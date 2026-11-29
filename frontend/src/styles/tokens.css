@@ -1,0 +1,105 @@
+/* Design tokens — contracts/ui-contract.md §2. Light theme only (FR-042). */
+:root {
+  color-scheme: light;
+
+  /* Brand / landing */
+  --brand-800: #08474c;
+  --brand-700: #0b5d63;
+  --brand-600: #0e7c86;
+  --brand-100: #e3f4f4;
+  --brand-50: #f1f9f9;
+  --accent-500: #f2a541;
+  --accent-100: #fdf0dc;
+  --ink-900: #0f1f24;
+  --ink-700: #2c3e44;
+  --ink-600: #4a5a60;
+  --ink-400: #7c8a8f;
+  --surface-0: #ffffff;
+  --surface-50: #f7f5f0;
+  --surface-100: #efece5;
+  --border-200: #e4e2dc;
+
+  /* WhatsApp-style chat (light) */
+  --wa-app-bg: #dadbd3;
+  --wa-band: #00a884;
+  --wa-header-bg: #008069;
+  --wa-header-fg: #ffffff;
+  --wa-header-bg-desktop: #f0f2f5;
+  --wa-chat-bg: #efeae2;
+  --wa-bubble-in: #ffffff;
+  --wa-bubble-out: #d9fdd3;
+  --wa-text: #111b21;
+  --wa-meta: #54656f; /* darkened from #667781 for WCAG AA (FR-067 deviation 1) */
+  --wa-tick-read: #027eb5; /* blue ticks; darker than WA's #53bdeb for contrast on #d9fdd3 */
+  --wa-green: #00a884;
+  --wa-green-text: #008069;
+  --wa-composer-bg: #f0f2f5;
+  --wa-input-bg: #ffffff;
+  --wa-date-chip: rgba(255, 255, 255, 0.92);
+  --wa-date-chip-fg: #54656f;
+  --wa-system-chip: #ffeecd;
+  --wa-system-chip-fg: #54656f;
+  --wa-error-chip: #fde2e1;
+  --wa-error-fg: #a1231b;
+  --wa-divider: #e9edef;
+  --wa-icon: #54656f;
+
+  /* Simulator (demo tooling) */
+  --sim-bg: #f8fafc;
+  --sim-surface: #ffffff;
+  --sim-border: #cbd5e1;
+  --sim-ink: #1e293b;
+  --sim-ink-muted: #475569;
+  --sim-badge-bg: #fef3c7;
+  --sim-badge-fg: #92400e;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii */
+  --radius-bubble: 7.5px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --shadow-card: 0 1px 2px rgba(15, 31, 36, 0.06), 0 8px 24px rgba(15, 31, 36, 0.06);
+  --shadow-raised: 0 12px 40px rgba(15, 31, 36, 0.14);
+  --shadow-fab: 0 6px 20px rgba(0, 168, 132, 0.35);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+
+  /* Typography */
+  --font-chat:
+    'Segoe UI', 'Helvetica Neue', Helvetica, 'Lucida Grande', Arial, Ubuntu, Cantarell, 'Fira Sans',
+    sans-serif;
+  --font-brand:
+    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+  --text-4xl: 48px;
+
+  --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--brand-600);
+  --focus-ring-chat: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--wa-green-text);
+}
