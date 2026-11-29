@@ -6,7 +6,7 @@ test('mobile: sheet triggers a campaign and closes; chat stays primary', async (
   await openChat(page);
   await expectNoHorizontalScroll(page);
   await expect(page.getByTestId('simulation-panel')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Open demo campaigns' }).click();
+  await page.getByRole('button', { name: 'View Campaigns' }).click();
   await page.getByTestId('trigger-braces-aligners-consultation').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByTestId('reply-interested').click();

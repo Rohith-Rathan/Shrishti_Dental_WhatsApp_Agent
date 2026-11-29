@@ -37,7 +37,7 @@ test('desktop conversation with campaign', async ({ page }, info) => {
 test('mobile conversation and sheet', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await conversation(page);
-  await page.getByRole('button', { name: 'Open demo campaigns' }).click();
+  await page.getByRole('button', { name: 'View Campaigns' }).click();
   await expect(page.getByTestId('trigger-braces-aligners-consultation')).toBeVisible();
   await page.screenshot({ path: target('05-mobile-sheet.png', info.outputPath.bind(info)) });
   await page.getByTestId('trigger-braces-aligners-consultation').click();

@@ -128,7 +128,7 @@ tokens, so a future dark theme can redefine them (for example chat background `#
 
 - The chat is full-screen: the header is 56px, the composer sticks to the bottom, and the page
   height uses `100dvh`.
-- The header has a "Demo" pill button (megaphone icon with the word DEMO) that opens a bottom
+- The header has a "View Campaigns" button (megaphone icon, hidden below 420px) that opens a bottom
   sheet:
   - maximum height 55% of the viewport;
   - a drag handle, a title and three campaign buttons;
@@ -196,10 +196,10 @@ tokens, so a future dark theme can redefine them (for example chat background `#
   `--brand-600` (or `--wa-green` inside the chat).
 - Touch targets are at least 44×44px. Text contrast meets WCAG 2.1 AA, including timestamps on
   the bubble background (`--wa-meta` `#54656F` on `#D9FDD3` is about 5.5:1).
-- Icon-only buttons have `aria-label` attributes ("Send message", "Open demo campaigns",
+- Icon-only buttons have `aria-label` attributes ("Send message", "View Campaigns",
   "Back to website").
 - The bottom sheet uses `role="dialog"` with `aria-modal="true"` and traps focus while open. On
-  close, focus returns to the Demo button.
+  close, focus returns to the View Campaigns button.
 - New clinic replies, campaign messages and system notices are announced through the polite
   `aria-live` log without moving focus. Campaign messages are announced as "Demo campaign from
   Srishti Dental Clinic: {title}. {text}. Reply options: I'm Interested, Not Interested". The

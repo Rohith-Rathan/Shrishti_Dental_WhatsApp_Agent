@@ -104,8 +104,25 @@
   }
 }
 
-@media (max-width: 359.98px) {
-  .demoButton span {
+/* Narrow phones: keep "View Campaigns" readable while leaving room for the clinic name. */
+@media (max-width: 419.98px) {
+  .header {
+    gap: 6px;
+    padding-right: var(--space-2);
+  }
+
+  .demoButton {
+    gap: 0;
+    padding: 0 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .demoButton svg {
     display: none;
+  }
+
+  .name {
+    font-size: 15px;
   }
 }

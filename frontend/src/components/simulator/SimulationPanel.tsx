@@ -15,11 +15,11 @@ export function SimulationPanel({ collapsible = false, open = true, onToggle }: 
   if (collapsible && !open) {
     return (
       <aside className={styles.rail} aria-label="Campaign simulator (collapsed)">
-        <IconButton label="Open demo campaigns" onClick={onToggle} className={styles.railButton}>
+        <IconButton label="View Campaigns" onClick={onToggle} className={styles.railButton}>
           <PanelRightOpen size={20} aria-hidden="true" />
         </IconButton>
         <span className={styles.railLabel} aria-hidden="true">
-          Demo
+          View Campaigns
         </span>
       </aside>
     );

@@ -64,7 +64,7 @@ export default defineConfig({
           },
         },
         {
-          command: `npx vite --port ${WEB_PORT} --strictPort`,
+          command: `npx vite --port ${WEB_PORT} --strictPort --bypass-lock`,
           url: `http://localhost:${WEB_PORT}`,
           reuseExistingServer: !process.env.CI,
           timeout: 60_000,

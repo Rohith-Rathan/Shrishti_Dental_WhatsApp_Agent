@@ -43,10 +43,10 @@ export function ChatHeader({
           onClick={onOpenDemo}
           aria-haspopup="dialog"
           aria-expanded={demoOpen}
-          aria-label="Open demo campaigns"
+          aria-label="View Campaigns"
         >
           <Megaphone size={16} aria-hidden="true" />
-          <span>Demo</span>
+          <span>View Campaigns</span>
         </button>
       ) : null}
     </header>

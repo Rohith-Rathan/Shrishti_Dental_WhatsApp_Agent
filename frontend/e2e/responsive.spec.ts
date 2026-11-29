@@ -29,13 +29,13 @@ for (const width of WIDTHS) {
       expect(overlaps(panel!, composer!)).toBe(false);
       expect(list!.width).toBeGreaterThanOrEqual(560);
     } else if (width >= 768) {
-      await expect(page.getByRole('button', { name: 'Open demo campaigns' })).toBeVisible();
-      await page.getByRole('button', { name: 'Open demo campaigns' }).click();
+      await expect(page.getByRole('button', { name: 'View Campaigns' })).toBeVisible();
+      await page.getByRole('button', { name: 'View Campaigns' }).click();
       const panel = await page.getByTestId('simulation-panel').boundingBox();
       const listAfter = await page.getByTestId('message-list').boundingBox();
       expect(overlaps(panel!, listAfter!)).toBe(false);
     } else {
-      await page.getByRole('button', { name: 'Open demo campaigns' }).click();
+      await page.getByRole('button', { name: 'View Campaigns' }).click();
       await expect(page.getByRole('dialog', { name: 'Campaign simulator' })).toBeVisible();
       const sheet = await page.getByTestId('campaign-sheet').boundingBox();
       expect(sheet!.height).toBeLessThanOrEqual(800 * 0.55 + 1);
